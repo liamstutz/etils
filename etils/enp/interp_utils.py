@@ -102,8 +102,10 @@ def interp(
   # instead of xnp.
   # However torch don't support `torch.Tensor + np.ndarray` and casting
   # `torch.asarray()` afterward seems to create crash
-  from_ = tuple(xnp.asarray(v) for v in from_)
-  to = tuple(xnp.asarray(v) for v in to)
+  # Promote integer endpoints before computing differences and cross
+  # products. Otherwise even the range of a uint8 image can wrap around.
+  from_ = tuple(xnp.asarray(v) * 1.0 for v in from_)
+  to = tuple(xnp.asarray(v) * 1.0 for v in to)
 
   # `a` can be scalar or array of shape=(x.shape[-1],), same for `b`
   a, b = _linear_interp_factors(*from_, *to)

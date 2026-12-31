@@ -123,3 +123,26 @@ def test_interp_coords(xnp):
           [[1, 0.25], [0, 0.75]],
       ]),
   )
+
+
+@enp.testing.parametrize_xnp()
+def test_interp_uint8_bounds(xnp):
+  # Per-channel image ranges can be computed from the image itself.
+  x = xnp.asarray([[0, 210], [100, 110], [200, 10]], dtype=xnp.uint8)
+  out = enp.interp(x, from_=(x[0], x[2]), to=(0, 1))
+  np.testing.assert_allclose(out, [[0, 0], [0.5, 0.5], [1, 1]], atol=1e-6)
+
+
+@enp.testing.parametrize_xnp()
+def test_interp_integer_output_range(xnp):
+  bounds = xnp.asarray([10, 250], dtype=xnp.uint8)
+  out = enp.interp(xnp.asarray([-1, 0, 1]), (-1, 1), (bounds[0], bounds[1]))
+  np.testing.assert_allclose(out, [10, 130, 250], atol=1e-5)
+
+
+@enp.testing.parametrize_xnp()
+def test_interp_int32_bounds(xnp):
+  # The endpoints fit in int32, but their cross products do not.
+  x = xnp.asarray([100000, 150000, 200000], dtype=xnp.int32)
+  out = enp.interp(x, from_=(x[0], x[2]), to=(x[1], x[2]))
+  np.testing.assert_allclose(out, [150000, 175000, 200000])
